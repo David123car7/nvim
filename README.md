@@ -1,78 +1,87 @@
 # My Neovim Configuration
 
-Neovim setup for C / C++ and C# (ASP.NET Core Web API) with Docker, managed with `lazy.nvim`.
+Neovim setup for C / C++ and C# (ASP.NET Core Web API) with Docker, built on [LazyVim](https://www.lazyvim.org) and managed with `lazy.nvim`. Everything LazyVim provides works as documented; this repo only adds the extras and overrides below.
 
-## Plugins Used
+## Layout
 
-### Core and UI
-* **`nvim-treesitter`** - Syntax highlighting and code parsing.
+* `init.lua` - loads `config.lazy`.
+* `lua/config/lazy.lua` - bootstraps `lazy.nvim`, imports LazyVim and the extras (`coding.blink`, `editor.snacks_picker`, `editor.snacks_explorer`, `lang.clangd`, `lang.docker`, `lang.yaml`, `lang.json`, `lang.sql`).
+* `lua/config/options.lua`, `keymaps.lua` - personal options and keys (loaded by LazyVim).
+* `lua/plugins/*.lua` - plugin additions and overrides of LazyVim defaults.
+
+The `lang.dotnet` extra is deliberately **not** enabled: it configures OmniSharp, and C# here uses Roslyn via `roslyn.nvim`.
+
+## What comes from LazyVim
+
+* **`snacks.nvim`** - picker (files, grep, projects), explorer, dashboard, lazygit, indent guides, terminal, notifications.
+* **`blink.cmp`** - autocomplete.
+* **`which-key.nvim`**, **`noice.nvim`**, **`flash.nvim`**, **`mini.pairs`**, **`mini.ai`**, **`todo-comments.nvim`**, **`grug-far.nvim`**.
+* **`bufferline.nvim`**, **`lualine.nvim`**, **`gitsigns.nvim`**, **`trouble.nvim`**, **`persistence.nvim`**.
+* **`nvim-lspconfig`** + **`mason.nvim`** - language servers (`clangd`, `dockerls`, `docker_compose_language_service`, `yamlls`, `jsonls`, `sqls` through the extras).
+* **`conform.nvim`** + **`nvim-lint`** - formatting (on save) and linting.
+* **`nvim-treesitter`** - highlighting and parsing.
+
+## Plugins added or customised here
+
 * **`moonfly`** - Color scheme.
-* **`dashboard-nvim`** - Start-screen greeter with shortcut actions.
-* **`bufferline.nvim`** - Tab bar across the top for open files, with modified markers and diagnostics.
-* **`dropbar.nvim`** - Breadcrumbs above the code (`file > class > method`).
-* **`indent-blankline.nvim`** - Indent guides along nested blocks.
-* **`lualine.nvim`** - Status bar (mode, branch, diagnostics, attached LSP servers).
-* **`which-key.nvim`** - Pop-up that shows available keyboard shortcuts as you type.
-* **`nvim-tree.lua`** - Sidebar file explorer.
-* **`toggleterm.nvim`** - Integrated terminal panel.
-
-### LSP, completion and formatting
-* **`nvim-lspconfig`** + **`mason.nvim`** + **`mason-lspconfig.nvim`** - Language servers installed and managed through Mason (`clangd`, `dockerls`, `docker_compose_language_service`, `yamlls`).
 * **`roslyn.nvim`** - C# / ASP.NET Core language server (Roslyn), including Razor and `.cshtml`.
-* **`nvim-cmp`** (+ `LuaSnip`, `cmp-*` sources) - Autocomplete menu.
-* **`conform.nvim`** - Format on save (`csharpier` for C#, LSP formatting as fallback).
-* **`nvim-autopairs`** - Closes brackets and quotes as you type.
-* **`neogen`** - Generates documentation comments.
-
-### Debugging and testing
+* **`conform.nvim`** - `csharpier` for C#; LSP formatting as fallback.
+* **`mason.nvim`** - also installs `roslyn-language-server`, `netcoredbg`, `csharpier`.
 * **`nvim-dap`** (+ `nvim-dap-ui`, `nvim-dap-virtual-text`) - Debugger using `netcoredbg`.
 * **`neotest`** + **`neotest-dotnet`** - Run and debug .NET tests.
-
-### Navigation and git
-* **`telescope.nvim`** - Fuzzy finder for files and text (ignores `bin/` and `obj/`).
-* **`project.nvim`** - Detects project roots (`.git`, `*.sln`, `*.csproj`) and remembers projects.
-* **`persistence.nvim`** - Per-project sessions (buffers, splits, cursor positions).
-* **`gitsigns.nvim`** - Git change markers, hunk actions and blame.
-* **`diffview.nvim`** - Side-by-side diffs, file history and merge-conflict view.
-* **`lazygit`** (via `toggleterm`) - Full git UI in a floating terminal. Requires the `lazygit` program installed on the system.
-* **`trouble.nvim`** - Problems panel for diagnostics, references and symbols.
+* **`harpoon`** (v2) - Hand-picked list of files per project with one-key jumps.
 * **`aerial.nvim`** - Outline sidebar with the classes and methods of the current file.
+* **`dropbar.nvim`** - Breadcrumbs above the code (`file > class > method`).
+* **`diffview.nvim`** - Side-by-side diffs, file history and merge-conflict view.
+* **`lsp_signature.nvim`** - Floating method signature with overloads while typing inside `()`.
+* **`toggleterm.nvim`** - Terminal panel on `Ctrl+t`.
+* **`neogen`** - Documentation comments (XML doc for C#).
+* **`lualine.nvim`** - extended to show the attached LSP servers.
+* `bin/` and `obj/` are excluded from file and grep search.
+
+Requires `lazygit` installed on the system for `Space g g`.
 
 ---
 
 ## Keybindings Reference
 
-`Space` is the **leader** key. Buffer-local LSP and git mappings only exist while a server or git repo is attached.
+`Space` is the **leader** key. Press `Space` and wait for the which-key popup to browse everything, including LazyVim's own mappings; the tables below cover the keys that matter most or are custom. Buffer-local LSP and git mappings only exist while a server or git repo is attached.
 
 ### General and Navigation
 
 | Shortcut | Mode | Action | Description |
 | :--- | :--- | :--- | :--- |
 | `Space` + `p` + `v` | Normal | Open Netrw | Opens Neovim's built-in `Netrw` file browser. |
-| `Space` + `e` | Normal | Toggle Explorer | Shows or hides the `NvimTree` sidebar. |
-| `Space` + `f` + `f` | Normal | Find Files | Telescope file search. |
-| `Space` + `f` + `g` | Normal | Live Grep | Telescope text search across the project. |
-| `Space` + `f` + `p` | Normal | Projects | Telescope list of remembered projects; picking one switches to it. |
+| `Space` + `e` | Normal | Explorer | Toggles the snacks file explorer (root dir). |
+| `Space` + `f` + `f` | Normal | Find Files | File search from the project root. |
+| `Space` + `Space` | Normal | Find Files | Same, LazyVim shortcut. |
+| `Space` + `f` + `g` | Normal | Live Grep | Text search across the project (custom: LazyVim uses this for git files). |
+| `Space` + `/` | Normal | Grep | LazyVim grep from the root dir. |
+| `Space` + `f` + `r` | Normal | Recent Files | Recently opened files. |
+| `Space` + `f` + `p` | Normal | Projects | Remembered projects; picking one switches to it. |
+| `Space` + `a` | Normal | Harpoon: Add File | Adds the current file to the project's Harpoon list. |
+| `Space` + `A` | Normal | Harpoon: Remove File | Removes the current file from the Harpoon list. |
+| `Space` + `1` … `4` | Normal | Harpoon: Jump to File | Jumps to the 1st-4th file in the Harpoon list. |
+| `Space` + `m` | Normal | Harpoon: Menu | Opens the list to reorder or remove files (`dd` removes a line, closing the menu saves). |
 | `Ctrl` + `t` | Normal | Toggle Terminal | Opens or hides the integrated terminal. |
-| `Ctrl` + `s` | Normal | Save File | Writes the file to disk. |
-| `Ctrl` + `s` | Insert | Save File | Saves and returns to Normal mode. |
+| `Ctrl` + `s` | Normal / Insert | Save File | Writes the file (in Insert mode also returns to Normal). |
 | `j` + `k` | Insert | Escape | Leaves Insert mode. |
-| `Space` + `?` | Normal | Buffer Keymaps | which-key popup with the buffer-local mappings. |
 | `Space` + `n` + `f` | Normal | Generate Documentation | Neogen inserts a doc-comment template. |
 
-### Start Screen (dashboard)
+### Start Screen (snacks dashboard)
 
-| Shortcut | Mode | Action | Description |
-| :--- | :--- | :--- | :--- |
-| `f` | Dashboard | Find Files | Telescope file search. |
-| `g` | Dashboard | Find Text | Telescope live grep. |
-| `p` | Dashboard | Projects | Lists your remembered projects; picking one opens it. |
-| `n` | Dashboard | New File | Opens an empty buffer in Insert mode. |
-| `c` | Dashboard | Open Config | Browse the Neovim config files. |
-| `l` | Dashboard | Lazy Packages | Opens the plugin manager. |
-| `q` | Dashboard | Quit | Closes Neovim. |
+| Shortcut | Action |
+| :--- | :--- |
+| `f` / `g` | Find file / Find text |
+| `r` | Recent files |
+| `c` | Config |
+| `s` | Restore session |
+| `n` | New file |
+| `x` | Lazy Extras |
+| `l` | Lazy |
+| `q` | Quit |
 
-### Tabs (bufferline)
+### Tabs and Symbols
 
 | Shortcut | Mode | Action | Description |
 | :--- | :--- | :--- | :--- |
@@ -80,20 +89,21 @@ Neovim setup for C / C++ and C# (ASP.NET Core Web API) with Docker, managed with
 | `Space` + `b` + `d` | Normal | Close Tab | Closes the current buffer. |
 | `Space` + `b` + `o` | Normal | Close Other Tabs | Closes every tab except the current one. |
 | `Space` + `b` + `p` | Normal | Pick Tab | Shows a letter on each tab; press it to jump there. |
-| `Space` + `;` | Normal | Pick Breadcrumb | Selects a symbol in the breadcrumb bar (dropbar) to jump to. |
+| `Space` + `b` + `P` | Normal | Pin Tab | Toggles pinning of the tab. |
+| `Space` + `;` | Normal | Pick Breadcrumb | Selects a symbol in the breadcrumb bar (dropbar). |
 | `Space` + `o` | Normal | Outline | Toggles the symbol outline sidebar (aerial). |
 
 ### Problems Panel (trouble)
 
 | Shortcut | Mode | Action | Description |
 | :--- | :--- | :--- | :--- |
-| `Space` + `x` + `x` | Normal | Project Problems | Errors and warnings of the whole project. |
-| `Space` + `x` + `X` | Normal | File Problems | Errors and warnings of the current file only. |
+| `Space` + `x` + `x` | Normal | Project Problems | Diagnostics of the whole project. |
+| `Space` + `x` + `X` | Normal | File Problems | Diagnostics of the current file. |
 | `Space` + `x` + `r` | Normal | References Panel | LSP references of the symbol under the cursor. |
 | `Space` + `x` + `s` | Normal | Symbols Panel | Symbols of the current file. |
 | `Space` + `x` + `q` | Normal | Quickfix List | Toggles the quickfix list. |
 
-### Sessions
+### Sessions (persistence)
 
 | Shortcut | Mode | Action | Description |
 | :--- | :--- | :--- | :--- |
@@ -107,21 +117,22 @@ Neovim setup for C / C++ and C# (ASP.NET Core Web API) with Docker, managed with
 | Shortcut | Mode | Action | Description |
 | :--- | :--- | :--- | :--- |
 | `Esc` `Esc` | Terminal | Leave Terminal Mode | Returns to Normal mode (a single `Esc` still goes to the program inside). |
-| `j` + `k` | Terminal | Leave Terminal Mode | Quick alternative to release text focus. |
-| `Ctrl` + `w` | Terminal | Window Commands | Leaves terminal mode and starts a window command (e.g. `Ctrl+w` then `v` to split). |
-| `Ctrl` + `h` / `j` / `k` / `l` | Terminal | Move Between Windows | Focus the window left / down / up / right. |
+| `j` + `k` | Terminal | Leave Terminal Mode | Quick alternative. |
+| `Ctrl` + `h` / `j` / `k` / `l` | Terminal | Move Between Windows | LazyVim default window navigation. |
 
 ### LSP (when a server is attached)
 
 | Shortcut | Mode | Action | Description |
 | :--- | :--- | :--- | :--- |
 | `K` | Normal | Hover | Documentation for the symbol under the cursor. |
-| `g` + `d` | Normal | Go to Definition | Jumps to where the symbol is defined. |
+| `Ctrl` + `k` | Insert | Toggle Signature Help | Shows or hides the method signature inside `()`. |
+| `Ctrl` + `n` | Insert | Next Overload | Cycles through overloads in the signature window. |
+| `g` + `d` | Normal | Go to Definition | Jumps to the definition. |
 | `g` + `D` | Normal | Go to Declaration | Jumps to the declaration. |
 | `g` + `r` | Normal | References | Lists all references. |
-| `g` + `i` | Normal | Go to Implementation | Jumps to the implementation. |
+| `g` + `i` / `g` + `I` | Normal | Go to Implementation | Jumps to the implementation. |
 | `g` + `y` | Normal | Go to Type Definition | Jumps to the symbol's type. |
-| `Space` + `r` + `n` | Normal | Rename Symbol | Renames across the project. |
+| `Space` + `r` + `n` or `Space` + `c` + `r` | Normal | Rename Symbol | Renames across the project. |
 | `Space` + `c` + `a` | Normal | Code Action | Quick fixes and refactorings. |
 | `Space` + `c` + `d` | Normal | Line Diagnostics | Floating window with the line's diagnostics. |
 | `[` + `d` / `]` + `d` | Normal | Previous / Next Diagnostic | Jumps between diagnostics. |
@@ -136,14 +147,16 @@ Neovim setup for C / C++ and C# (ASP.NET Core Web API) with Docker, managed with
 | `Space` + `h` + `r` | Normal | Reset Hunk | Discards the hunk's changes. |
 | `Space` + `h` + `b` | Normal | Blame Line | Shows who last changed the line. |
 
+LazyVim's own `Space g h ...` hunk mappings also work.
+
 ### Source Control (lazygit, diffview)
 
 | Shortcut | Mode | Action | Description |
 | :--- | :--- | :--- | :--- |
-| `Space` + `g` + `g` | Normal | Lazygit | Opens or hides lazygit in a floating window. |
-| `Space` + `g` + `d` | Normal | Diff View | Side-by-side diff of all changed files. |
-| `Space` + `g` + `h` | Normal | File History | Git history of the current file. |
-| `Space` + `g` + `H` | Normal | Project History | Git history of the whole project. |
+| `Space` + `g` + `g` | Normal | Lazygit | Opens lazygit (LazyVim). |
+| `Space` + `g` + `d` | Normal | Diff View | Diffview of all changed files. |
+| `Space` + `g` + `f` | Normal | File History | Git history of the current file. |
+| `Space` + `g` + `p` | Normal | Project History | Git history of the whole project. |
 | `Space` + `g` + `q` | Normal | Close Diff View | Closes the diff or history view. |
 
 ### Debugging (nvim-dap)
@@ -169,11 +182,11 @@ Neovim setup for C / C++ and C# (ASP.NET Core Web API) with Docker, managed with
 | `Space` + `t` + `s` | Normal | Test Summary | Toggles the test tree panel. |
 | `Space` + `t` + `o` | Normal | Test Output | Opens the output of the last test. |
 
-### Autocomplete Menu (nvim-cmp)
+### Autocomplete Menu (blink.cmp, "enter" preset)
 
 | Shortcut | Mode | Action | Description |
 | :--- | :--- | :--- | :--- |
-| `Ctrl` + `Space` | Insert | Manual Completion | Opens the completion list on demand. |
-| `Ctrl` + `b` / `Ctrl` + `f` | Completion | Scroll Docs Up / Down | Scrolls the documentation panel by 4 lines. |
-| `Ctrl` + `e` | Completion | Abort | Closes the menu without applying anything. |
+| `Ctrl` + `Space` | Insert | Manual Completion / Docs | Opens the completion list or its documentation. |
+| `Ctrl` + `b` / `Ctrl` + `f` | Completion | Scroll Docs | Scrolls the documentation panel. |
+| `Ctrl` + `e` | Completion | Hide | Closes the menu without applying anything. |
 | `Enter` | Completion | Confirm | Accepts the highlighted item. |
